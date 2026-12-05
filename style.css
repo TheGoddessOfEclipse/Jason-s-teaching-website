@@ -1976,3 +1976,198 @@ body.edit-mode .admin-btn-cat {
   object-fit: cover;
   display: block;
 }
+
+/* =========================================
+   24. 自製教學網頁詳情彈窗與功能輪播
+   ========================================= */
+#webappDetailModal {
+  background-color: #070510;
+  background-image:
+    linear-gradient(rgba(7, 5, 16, 0.25), rgba(7, 5, 16, 0.25)),
+    url("images/bg-main.jpg");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.wd-carousel-wrap {
+  margin-bottom: 24px;
+}
+
+.wd-carousel-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wd-slide-card {
+  flex: 1;
+  background: rgba(10, 7, 24, 0.45);
+  border: 1px solid var(--jd-color, var(--neon-cyan));
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 24px var(--jd-glow, rgba(0, 240, 255, 0.2));
+}
+
+.wd-slide-img-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #070510;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wd-slide-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.wd-slide-body {
+  padding: 20px 24px;
+}
+
+.wd-slide-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.wd-slide-counter {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--jd-color, var(--neon-cyan));
+  color: #070510;
+}
+
+.wd-slide-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.wd-slide-desc {
+  font-size: 0.96rem;
+  color: #e2dff2;
+  white-space: pre-line;
+  line-height: 1.7;
+}
+
+.wd-nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid var(--jd-color, var(--neon-cyan));
+  background: rgba(7, 5, 16, 0.72);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.wd-nav-btn:hover {
+  background: var(--jd-color, var(--neon-cyan));
+  color: #070510;
+  box-shadow: 0 0 16px var(--jd-glow, rgba(0, 240, 255, 0.5));
+}
+
+.wd-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.wd-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.wd-dot.active {
+  width: 28px;
+  background: var(--jd-color, var(--neon-cyan));
+  box-shadow: 0 0 10px var(--jd-color, var(--neon-cyan));
+}
+
+.wd-launch-bar {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.wd-launch-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 34px;
+  border-radius: 999px;
+  background: var(--jd-color, var(--neon-cyan));
+  color: #070510;
+  font-family: var(--font-display), var(--font-body);
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 24px var(--jd-glow, rgba(0, 240, 255, 0.55));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.wd-launch-cta:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.12);
+}
+
+/* 後台：功能介紹編輯列 */
+.feature-edit-row {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-edit-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.feature-edit-head .cyber-input {
+  flex: 1;
+}
+
+@media (max-width: 680px) {
+  .wd-carousel-stage {
+    gap: 6px;
+  }
+  .wd-nav-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 1.3rem;
+  }
+}

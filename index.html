@@ -345,6 +345,60 @@
     </div>
   </div>
 
+  <!-- 5. 自製教學網頁詳情與功能輪播彈窗 -->
+  <div id="webappDetailModal" class="cyber-modal">
+    <div class="cyber-modal-box modal-xl journey-detail-box">
+      <div class="modal-header">
+        <div>
+          <span class="card-meta">INTERACTIVE WEB APP // 功能特點介紹</span>
+          <h2 id="wdTitle" class="jd-title"></h2>
+        </div>
+        <div class="jd-header-actions">
+          <button type="button" id="wdQuickEditBtn" class="admin-btn-sm" style="display:none;">✎ 編輯此網頁</button>
+          <button type="button" class="modal-close-x" data-close-modal>✕</button>
+        </div>
+      </div>
+
+      <div class="jd-body">
+        <div id="wdTags" class="app-tags" style="margin-bottom: 18px;"></div>
+
+        <!-- 功能特點輪播視窗 -->
+        <div id="wdCarouselWrap" class="wd-carousel-wrap">
+          <div class="wd-carousel-stage">
+            <button type="button" id="wdPrevBtn" class="wd-nav-btn wd-prev" aria-label="上一頁">‹</button>
+            <div id="wdSlideContent" class="wd-slide-card">
+              <div class="wd-slide-img-wrap">
+                <img id="wdSlideImg" src="" alt="功能截圖" />
+              </div>
+              <div class="wd-slide-body">
+                <div class="wd-slide-head">
+                  <span id="wdSlideCounter" class="wd-slide-counter">01 / 01</span>
+                  <h3 id="wdSlideTitle" class="wd-slide-title"></h3>
+                </div>
+                <p id="wdSlideDesc" class="wd-slide-desc"></p>
+              </div>
+            </div>
+            <button type="button" id="wdNextBtn" class="wd-nav-btn wd-next" aria-label="下一頁">›</button>
+          </div>
+          <div id="wdDots" class="wd-dots"></div>
+        </div>
+
+        <!-- 尚未設定功能介紹時的預設簡介 -->
+        <div id="wdFallbackDesc" class="jd-info-box jd-concept-box" style="display:none; margin-bottom:24px;">
+          <h3 class="jd-section-title">OVERVIEW // 網站簡介</h3>
+          <p id="wdSummary"></p>
+        </div>
+
+        <!-- 底部啟動按鈕列 -->
+        <div class="wd-launch-bar">
+          <a id="wdLaunchBtn" href="#" target="_blank" rel="noopener noreferrer" class="wd-launch-cta">
+            🚀 LAUNCH APP 前往使用 ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="script.js"></script>
 </body>
 </html>

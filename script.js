@@ -626,6 +626,103 @@ function renderWebApps() {
   }).join("");
 }
 
+// 自製教學網頁詳情頁與功能輪播彈窗
+const webappDetailModal = document.getElementById("webappDetailModal");
+let activeDetailWebappIdx = -1;
+let wdCurrentFeatures = [];
+let wdCurrentSlide = 0;
+
+function renderWebappSlide() {
+  if (!wdCurrentFeatures.length) return;
+  const feat = wdCurrentFeatures[wdCurrentSlide];
+  const imgWrap = document.querySelector(".wd-slide-img-wrap");
+  const imgEl = document.getElementById("wdSlideImg");
+
+  document.getElementById("wdSlideCounter").textContent =
+    `${String(wdCurrentSlide + 1).padStart(2, "0")} / ${String(wdCurrentFeatures.length).padStart(2, "0")}`;
+  document.getElementById("wdSlideTitle").textContent = feat.title || `功能特點 ${wdCurrentSlide + 1}`;
+  document.getElementById("wdSlideDesc").textContent = feat.desc || "";
+
+  if (feat.image) {
+    imgEl.src = feat.image;
+    imgWrap.style.display = "flex";
+  } else {
+    imgWrap.style.display = "none";
+  }
+
+  const showNav = wdCurrentFeatures.length > 1;
+  document.getElementById("wdPrevBtn").style.display = showNav ? "flex" : "none";
+  document.getElementById("wdNextBtn").style.display = showNav ? "flex" : "none";
+
+  const dotsEl = document.getElementById("wdDots");
+  dotsEl.innerHTML = showNav
+    ? wdCurrentFeatures.map((_, i) => `<button type="button" class="wd-dot ${i === wdCurrentSlide ? "active" : ""}" data-wd-dot="${i}"></button>`).join("")
+    : "";
+
+  dotsEl.querySelectorAll("[data-wd-dot]").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      wdCurrentSlide = Number(dot.dataset.wdDot);
+      renderWebappSlide();
+    });
+  });
+}
+
+function openWebappDetail(idx) {
+  const item = (siteData.webapps || [])[idx];
+  if (!item) return;
+  activeDetailWebappIdx = idx;
+
+  const hex = item.customColor || DEFAULT_APP_COLORS[idx % DEFAULT_APP_COLORS.length];
+  const box = webappDetailModal.querySelector(".journey-detail-box");
+  box.style.setProperty("--jd-color", hex);
+  box.style.setProperty("--jd-glow", hexToRgba(hex, 0.4));
+
+  document.getElementById("wdTitle").textContent = item.title || "";
+  document.getElementById("wdTags").innerHTML = (item.tags || [])
+    .map((t) => `<span style="background:${hexToRgba(hex, 0.16)}; border:1px solid ${hexToRgba(hex, 0.45)}; color:${hex};">${t}</span>`)
+    .join("");
+  document.getElementById("wdLaunchBtn").href = item.url || "#";
+
+  const features = (item.features || []).filter((f) => f.title || f.image || f.desc);
+  const carouselWrap = document.getElementById("wdCarouselWrap");
+  const fallbackBox = document.getElementById("wdFallbackDesc");
+
+  if (features.length) {
+    wdCurrentFeatures = features;
+    wdCurrentSlide = 0;
+    carouselWrap.style.display = "block";
+    fallbackBox.style.display = "none";
+    renderWebappSlide();
+  } else {
+    wdCurrentFeatures = [];
+    carouselWrap.style.display = "none";
+    fallbackBox.style.display = "block";
+    document.getElementById("wdSummary").textContent = item.text || "尚未填寫功能介紹。";
+  }
+
+  const quickEditBtn = document.getElementById("wdQuickEditBtn");
+  quickEditBtn.style.display = isEditMode ? "inline-block" : "none";
+
+  webappDetailModal.classList.add("open");
+}
+
+document.getElementById("wdPrevBtn")?.addEventListener("click", () => {
+  if (!wdCurrentFeatures.length) return;
+  wdCurrentSlide = (wdCurrentSlide - 1 + wdCurrentFeatures.length) % wdCurrentFeatures.length;
+  renderWebappSlide();
+});
+
+document.getElementById("wdNextBtn")?.addEventListener("click", () => {
+  if (!wdCurrentFeatures.length) return;
+  wdCurrentSlide = (wdCurrentSlide + 1) % wdCurrentFeatures.length;
+  renderWebappSlide();
+});
+
+document.getElementById("wdQuickEditBtn")?.addEventListener("click", () => {
+  webappDetailModal.classList.remove("open");
+  if (activeDetailWebappIdx >= 0) openEditor("webapp", activeDetailWebappIdx);
+});
+
 function attachImageFallback() {
   document.querySelectorAll(".img-slot img").forEach((img) => {
     const src = img.getAttribute("src") || "";
@@ -726,6 +823,7 @@ document.querySelectorAll("[data-close-modal]").forEach((btn) => {
     passwordModal.classList.remove("open");
     editorModal.classList.remove("open");
     journeyDetailModal.classList.remove("open");
+    webappDetailModal?.classList.remove("open");
     renderAll();
   });
 });
@@ -825,6 +923,34 @@ function createDynamicImgRow(value = "", inputClass = "webapp-img-input") {
   wrapper.querySelector(".btn-row-remove").addEventListener("click", () => wrapper.remove());
   bindUploadInputs(wrapper);
   return wrapper;
+}
+
+function createFeatureEditRow(feat = { title: "", image: "", desc: "" }) {
+  const uid = `featImg_${++dynamicImgCounter}`;
+  const row = document.createElement("div");
+  row.className = "feature-edit-row";
+  row.innerHTML = `
+    <div class="feature-edit-head">
+      <input type="text" class="cyber-input feat-title-input" value="${feat.title || ''}" placeholder="功能介紹大標（例：AI 單字查詢助手）" />
+      <button type="button" class="btn-row-remove" title="刪除此介紹頁">✕</button>
+    </div>
+    <div class="img-upload-box">
+      <img src="${feat.image || ''}" class="img-upload-preview" id="preview_${uid}" onerror="this.style.opacity=0.2" />
+      <div class="img-upload-controls">
+        <label class="upload-file-label">
+          ↑ 選擇圖片上傳（自動壓縮）
+          <input type="file" accept="image/*" hidden data-upload-target="${uid}" />
+        </label>
+        <input type="text" class="cyber-input feat-img-input" id="input_${uid}" value="${feat.image || ''}" placeholder="點此按 Ctrl+V 直接貼上截圖，或貼上圖片網址" />
+        <span class="upload-status" id="status_${uid}"></span>
+      </div>
+    </div>
+    <textarea class="cyber-textarea feat-desc-input" placeholder="輸入這個功能的詳細介紹內文...">${feat.desc || ''}</textarea>
+  `;
+
+  row.querySelector(".btn-row-remove").addEventListener("click", () => row.remove());
+  bindUploadInputs(row);
+  return row;
 }
 
 function createCategoryRow(cat = { id: "", label: "", theme: "cyan" }) {
@@ -964,26 +1090,38 @@ function openEditor(type, index) {
   } else if (type === "webapp") {
     const isNew = index === -1;
     editorTitle.textContent = isNew ? "新增自製教學網頁" : "編輯自製教學網頁";
-    const item = isNew ? { title: "", tags: ["#互動網頁"], text: "", url: "https://", images: [""] } : siteData.webapps[index];
+    const item = isNew
+      ? { title: "", tags: ["#互動網頁"], text: "", url: "https://", images: [""], features: [] }
+      : siteData.webapps[index];
 
     editorFields.innerHTML = `
       <div class="field-group"><label>網站名稱</label><input class="cyber-input" name="title" value="${item.title}" required /></div>
       <div class="field-group"><label>網站連結 (URL)</label><input class="cyber-input" name="url" value="${item.url}" required /></div>
       <div class="field-group"><label>特色標籤（用逗號分隔）</label><input class="cyber-input" name="tags" value="${(item.tags || []).join(', ')}" /></div>
-      <div class="field-group"><label>網站介紹</label><textarea class="cyber-textarea" name="text" required>${item.text}</textarea></div>
+      <div class="field-group"><label>首頁卡片簡介</label><textarea class="cyber-textarea" name="text" required>${item.text}</textarea></div>
       <div class="field-group">
-        <label>輪播截圖（可自由增減張數）</label>
+        <label>首頁卡片輪播截圖（可自由增減張數）</label>
         <div id="webappImagesList"></div>
-        <button type="button" id="addWebappImgBtn" class="btn-row-add">+ 新增輪播截圖</button>
+        <button type="button" id="addWebappImgBtn" class="btn-row-add">+ 新增卡片輪播截圖</button>
+      </div>
+      <div class="field-group">
+        <label>點開詳情頁：功能特點輪播介紹（大標 + 截圖 + 內文）</label>
+        <div id="webappFeaturesList"></div>
+        <button type="button" id="addWebappFeatBtn" class="btn-row-add">+ 新增功能介紹頁</button>
       </div>
     `;
 
     const imgListEl = document.getElementById("webappImagesList");
     const imgs = (item.images && item.images.length) ? item.images : [""];
     imgs.forEach((src) => imgListEl.appendChild(createDynamicImgRow(src)));
-
     document.getElementById("addWebappImgBtn").addEventListener("click", () => {
       imgListEl.appendChild(createDynamicImgRow(""));
+    });
+
+    const featListEl = document.getElementById("webappFeaturesList");
+    (item.features || []).forEach((f) => featListEl.appendChild(createFeatureEditRow(f)));
+    document.getElementById("addWebappFeatBtn").addEventListener("click", () => {
+      featListEl.appendChild(createFeatureEditRow());
     });
   } else if (type === "theme") {
     editorTitle.textContent = "🎨 各元件專屬色彩編輯（點擊即時預覽）";
@@ -1169,6 +1307,16 @@ editorForm.addEventListener("submit", async (e) => {
   } else if (type === "webapp") {
     const imgInputs = document.querySelectorAll("#webappImagesList .webapp-img-input");
     const images = Array.from(imgInputs).map((el) => el.value.trim()).filter(Boolean);
+
+    const featRows = document.querySelectorAll("#webappFeaturesList .feature-edit-row");
+    const features = Array.from(featRows)
+      .map((row) => ({
+        title: row.querySelector(".feat-title-input").value.trim(),
+        image: row.querySelector(".feat-img-input").value.trim(),
+        desc: row.querySelector(".feat-desc-input").value.trim()
+      }))
+      .filter((f) => f.title || f.image || f.desc);
+
     const prevColor = index === -1
       ? DEFAULT_APP_COLORS[siteData.webapps.length % DEFAULT_APP_COLORS.length]
       : (siteData.webapps[index].customColor || "#00f0ff");
@@ -1180,10 +1328,12 @@ editorForm.addEventListener("submit", async (e) => {
       url: fd.get("url"),
       tags: fd.get("tags").split(",").map((s) => s.trim()).filter(Boolean),
       text: fd.get("text"),
-      images
+      images,
+      features
     };
     if (index === -1) siteData.webapps.push(newItem);
     else siteData.webapps[index] = newItem;
+  
   } else if (type === "theme") {
     siteData.elementColors = {
       heroOutline: fd.get("el_heroOutline"),
@@ -1264,6 +1414,12 @@ document.addEventListener("click", async (e) => {
   }
 
   const journeyCard = e.target.closest("[data-open-journey]");
+  const webappCard = e.target.closest("[data-open-webapp]");
+  if (webappCard) {
+    e.preventDefault();
+    openWebappDetail(Number(webappCard.dataset.openWebapp));
+    return;
+  }
   if (journeyCard) {
     e.preventDefault();
     openJourneyDetail(Number(journeyCard.dataset.openJourney));
