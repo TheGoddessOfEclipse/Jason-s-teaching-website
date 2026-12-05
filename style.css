@@ -2097,6 +2097,9 @@ body.edit-mode .admin-btn-cat {
 
 .wd-slide-body {
   padding: 20px 24px;
+  height: 185px;
+  display: flex;
+  flex-direction: column;
 }
 
 .wd-slide-head {
@@ -2105,6 +2108,7 @@ body.edit-mode .admin-btn-cat {
   gap: 12px;
   margin-bottom: 10px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .wd-slide-counter {
@@ -2128,6 +2132,25 @@ body.edit-mode .admin-btn-cat {
   color: #e2dff2;
   white-space: pre-line;
   line-height: 1.7;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--jd-color, var(--neon-cyan)) rgba(7, 5, 16, 0.35);
+}
+
+.wd-slide-desc::-webkit-scrollbar {
+  width: 6px;
+}
+
+.wd-slide-desc::-webkit-scrollbar-track {
+  background: rgba(7, 5, 16, 0.35);
+  border-radius: 999px;
+}
+
+.wd-slide-desc::-webkit-scrollbar-thumb {
+  background: var(--jd-color, var(--neon-cyan));
+  border-radius: 999px;
 }
 
 .wd-nav-btn {
@@ -2237,5 +2260,9 @@ body.edit-mode .admin-btn-cat {
   }
   .wd-slide-img-wrap {
     height: 210px;
+  }
+  .wd-slide-body {
+    height: 210px;
+    padding: 16px 18px;
   }
 }
