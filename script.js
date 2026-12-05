@@ -600,7 +600,7 @@ function renderWebApps() {
 
     return `
       <a href="${item.url || '#'}" target="_blank" rel="noopener noreferrer"
-         class="app-card" data-webapp-idx="${idx}" style="${buildWebAppColorStyle(hex)}">
+         class="app-card" data-webapp-idx="${idx}" data-open-webapp="${idx}" style="${buildWebAppColorStyle(hex)}">
         <div class="card-admin-tools">
           <button type="button" class="card-tool-btn btn-edit-card" data-edit="webapp" data-index="${idx}">✎ 編輯</button>
           <button type="button" class="card-tool-btn btn-del-card" data-del="webapp" data-index="${idx}">🗑</button>
