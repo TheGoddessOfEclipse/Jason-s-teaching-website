@@ -723,6 +723,62 @@ document.getElementById("wdQuickEditBtn")?.addEventListener("click", () => {
   if (activeDetailWebappIdx >= 0) openEditor("webapp", activeDetailWebappIdx);
 });
 
+// 功能介紹截圖：桌機滑鼠移入 / 觸控裝置長按 → 跳出完整原圖預覽
+(() => {
+  const imgWrap = document.querySelector(".wd-slide-img-wrap");
+  const imgEl = document.getElementById("wdSlideImg");
+  if (!imgWrap || !imgEl) return;
+
+  const overlay = document.createElement("div");
+  overlay.className = "wd-full-preview-overlay";
+  overlay.innerHTML = `<img src="" alt="完整原圖預覽" /><span class="wd-full-preview-hint"></span>`;
+  document.body.appendChild(overlay);
+
+  const previewImg = overlay.querySelector("img");
+  const hintEl = overlay.querySelector(".wd-full-preview-hint");
+  let longPressTimer = null;
+  let isTouchDevice = false;
+
+  function showFullPreview(touchMode = false) {
+    if (!imgEl.src) return;
+    previewImg.src = imgEl.src;
+    overlay.classList.toggle("touch-mode", touchMode);
+    hintEl.textContent = touchMode ? "點擊任意處關閉預覽" : "";
+    overlay.classList.add("show");
+  }
+
+  function hideFullPreview() {
+    overlay.classList.remove("show", "touch-mode");
+  }
+
+  // 桌機：滑鼠移入顯示、移出自動關閉（不閃爍）
+  imgWrap.addEventListener("mouseenter", () => {
+    if (isTouchDevice) return;
+    showFullPreview(false);
+  });
+  imgWrap.addEventListener("mouseleave", () => {
+    if (isTouchDevice) return;
+    hideFullPreview();
+  });
+
+  // 平板 / 手機：長按 350ms 跳出完整原圖，點擊任意處關閉
+  imgWrap.addEventListener("touchstart", () => {
+    isTouchDevice = true;
+    clearTimeout(longPressTimer);
+    longPressTimer = setTimeout(() => showFullPreview(true), 350);
+  }, { passive: true });
+
+  ["touchend", "touchmove", "touchcancel"].forEach((evt) => {
+    imgWrap.addEventListener(evt, () => clearTimeout(longPressTimer), { passive: true });
+  });
+
+  // 避免觸控長按跳出瀏覽器右鍵選單
+  imgWrap.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // 觸控模式點擊預覽層關閉
+  overlay.addEventListener("click", hideFullPreview);
+})();
+
 function attachImageFallback() {
   document.querySelectorAll(".img-slot img").forEach((img) => {
     const src = img.getAttribute("src") || "";
