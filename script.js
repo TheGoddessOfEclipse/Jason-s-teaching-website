@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // ======================================================
 // 1. Firebase 專案設定與初始化
@@ -14,11 +15,18 @@ const firebaseConfig = {
   appId: "1:222352360644:web:693d06971123e5afbcf591"
 };
 
+const ALLOWED_ADMIN_EMAILS = ["jwls0202@gmail.com"];
+
 let db = null;
+let auth = null;
+let googleProvider = null;
 let DATA_REF = null;
 try {
   const app = initializeApp(firebaseConfig);
   db = getDatabase(app);
+  auth = getAuth(app);
+  googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: "select_account" });
   DATA_REF = ref(db, "teachingSiteData");
 } catch (err) {
   console.warn("Firebase 初始化失敗，暫以本機預設資料運作。");
@@ -834,8 +842,7 @@ function injectAddButtons() {
 }
 
 const passwordModal = document.getElementById("passwordModal");
-const passwordForm = document.getElementById("passwordForm");
-const passwordInput = document.getElementById("adminPasswordInput");
+const googleAdminLoginBtn = document.getElementById("googleAdminLoginBtn");
 const passwordError = document.getElementById("passwordError");
 const editorModal = document.getElementById("editorModal");
 const editorTitle = document.getElementById("editorModalTitle");
@@ -844,34 +851,67 @@ const editorForm = document.getElementById("editorForm");
 let currentEditTarget = { type: null, index: -1 };
 let dynamicImgCounter = 0;
 
+function isAuthorizedAdmin(user) {
+  if (!user || !user.email) return false;
+  return ALLOWED_ADMIN_EMAILS.includes(user.email.toLowerCase());
+}
+
 document.getElementById("copyrightTrigger").addEventListener("dblclick", () => {
   if (isEditMode) {
     showToast("目前已經在編輯模式中囉！");
     return;
   }
-  passwordInput.value = "";
-  passwordError.textContent = "";
-  passwordModal.classList.add("open");
-  setTimeout(() => passwordInput.focus(), 100);
-});
-
-passwordForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (passwordInput.value === "Flyingrabbit") {
+  if (auth && isAuthorizedAdmin(auth.currentUser)) {
     isEditMode = true;
     document.body.classList.add("edit-mode");
-    passwordModal.classList.remove("open");
     showToast("⚡ 已進入編輯模式！");
-  } else {
-    passwordError.textContent = "密碼錯誤，存取遭到拒絕。";
-    passwordInput.select();
+    return;
   }
+  passwordError.textContent = "";
+  passwordModal.classList.add("open");
 });
 
-document.getElementById("exitEditBtn").addEventListener("click", () => {
+if (googleAdminLoginBtn) {
+  googleAdminLoginBtn.addEventListener("click", async () => {
+    if (!auth || !googleProvider) {
+      passwordError.textContent = "Firebase 驗證模組尚未就緒，請重新整理後再試。";
+      return;
+    }
+    passwordError.textContent = "";
+    googleAdminLoginBtn.disabled = true;
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      if (!isAuthorizedAdmin(user)) {
+        await signOut(auth);
+        passwordError.textContent = `帳號 ${user?.email || "未知"} 不在管理員白名單內，存取遭到拒絕。`;
+        return;
+      }
+      isEditMode = true;
+      document.body.classList.add("edit-mode");
+      passwordModal.classList.remove("open");
+      showToast(`⚡ 已透過 ${user.email} 進入編輯模式！`);
+    } catch (err) {
+      if (err.code === "auth/unauthorized-domain") {
+        passwordError.textContent = "此網域尚未加入 Firebase Authorized domains。";
+      } else if (err.code === "auth/operation-not-supported-in-this-environment") {
+        passwordError.textContent = "請透過 HTTPS 網站或 Live Server 開啟，無法直接雙擊本機檔案登入。";
+      } else if (err.code !== "auth/popup-closed-by-user") {
+        passwordError.textContent = `登入失敗：${err.message}`;
+      }
+    } finally {
+      googleAdminLoginBtn.disabled = false;
+    }
+  });
+}
+
+document.getElementById("exitEditBtn").addEventListener("click", async () => {
   isEditMode = false;
   document.body.classList.remove("edit-mode");
-  showToast("已退出編輯模式");
+  if (auth && auth.currentUser) {
+    try { await signOut(auth); } catch (e) { console.warn("登出失敗：", e); }
+  }
+  showToast("已安全登出並退出編輯模式");
 });
 
 document.querySelectorAll("[data-close-modal]").forEach((btn) => {
